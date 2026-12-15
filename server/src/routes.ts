@@ -10,18 +10,14 @@ routes.get('/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });
 });
 
-routes.get('/cron/grab-news', async (req, res) => {
+routes.get('/cron/grab-news', (req, res) => {
     if (req.query.secret !== process.env.CRON_SECRET) {
         res.status(401).json({ message: 'Unauthorized' });
         return;
     }
 
-    try {
-        const result = await grabF1News();
-        res.json({ ok: true, ...result });
-    } catch (err) {
-        res.status(500).json({ ok: false, error: (err as Error).message });
-    }
+    res.status(202).json({ ok: true, message: 'Grabber started' });
+    grabF1News().catch((err) => console.error('Grabber error:', err));
 });
 
 routes.use('/articles', articleController);
