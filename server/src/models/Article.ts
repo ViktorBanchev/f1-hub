@@ -10,6 +10,7 @@ export interface IArticle extends Document {
     createdAt: Date;
     updatedAt: Date;
     _id: string;
+    sourceUrl?: string;
 }
 
 const articleSchema = new Schema<IArticle>({
@@ -37,7 +38,12 @@ const articleSchema = new Schema<IArticle>({
         type: Types.ObjectId,
         ref: 'User',
         required: true
-    }
+    },
+    sourceUrl: {
+        type: String,
+        unique: true,
+        sparse: true,
+    },
 }, { timestamps: true })
 
 const Article = model<IArticle>('Article', articleSchema);
