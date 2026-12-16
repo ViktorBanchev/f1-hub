@@ -15,7 +15,7 @@ import About from "./components/about/About.jsx";
 import NotFound from "./components/not-found/NotFound.jsx";
 import { ToastContainer } from "react-toastify"
 import ArticleCatalog from "./components/articles-catalog/ArticlesCatalog.jsx"
-import CountdownBar from "./components/countdown-bar/CountDownBar.jsx"
+import CountdownBar from './components/countdown-bar/CountdownBar.jsx';
 
 const Wrapper = ({ children }) => {
     const { pathname } = useLocation();
