@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import routes from './routes.js';
 import mongoose from 'mongoose';
+import 'dotenv/config';
 
 
 const app = express();
@@ -11,7 +12,7 @@ try {
         dbName: 'racing-line',
     })
 } catch (error) {
-    console.error('Error connecting to database!')
+    console.error('Error connecting to database!', error)
 }
 
 app.use(cors());
