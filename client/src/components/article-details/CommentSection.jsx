@@ -2,8 +2,9 @@ import { startTransition, useContext, useMemo, useOptimistic, useRef, useState }
 import useForm from "../../hooks/useForm.js";
 import useRequest from "../../hooks/useRequest.js";
 import UserContext from "../../contexts/UserContext.jsx";
-import { v4 as uuid } from 'uuid'
+import { v4 as uuid } from 'uuid';
 import { toast } from "react-toastify";
+import { MessageSquare, Send, User as UserIcon } from "lucide-react";
 
 export default function CommentSection({ articleId }) {
     const { user, isAuthenticated } = useContext(UserContext);
@@ -19,12 +20,12 @@ export default function CommentSection({ articleId }) {
             default:
                 return state;
         }
-    })
+    });
 
     const submitCommentHandler = async (values) => {
         const { comment } = values;
 
-        if (!comment) {
+        if (!comment?.trim()) {
             return toast.error('Comment cannot be empty');
         }
 
@@ -33,42 +34,43 @@ export default function CommentSection({ articleId }) {
         }
 
         const commentPayload = {
-            content: comment
+            content: comment.trim()
         };
 
         const optimisticComment = {
             _id: uuid(),
-            content: comment,
+            content: comment.trim(),
             createdAt: new Date().toISOString(),
             author: {
                 _id: user._id,
                 username: user.username,
-                image: user.image
+                image: user.image || null
             },
             optimistic: true
         };
 
-        dispatchOptimisticComments({ type: 'ADD_COMMENT', payload: { ...optimisticComment, optimistic: true } });
+        dispatchOptimisticComments({ type: 'ADD_COMMENT', payload: optimisticComment });
         resetForm();
+
         try {
             const result = await request(`/comments/${articleId}`, "POST", commentPayload);
 
             startTransition(() => {
-                setComments(state => [result.data, ...state])
+                setComments(state => [result.data, ...state]);
             });
             resetForm();
         } catch {
             toast.error('Failed to post comment. Please try again later.');
         }
-    }
+    };
 
     const {
         register,
         formAction,
         resetForm
     } = useForm(submitCommentHandler, {
-        content: '',
-    })
+        comment: '',
+    });
 
     const renderedComments = useMemo(() => {
         if (!optimisticComments || optimisticComments.length === 0) return null;
@@ -81,61 +83,129 @@ export default function CommentSection({ articleId }) {
 
             let timeSince = 'Just now';
             if (timeSinceDays > 0) {
-                timeSince = `${timeSinceDays} day${timeSinceDays > 1 ? 's' : ''} ago`;
+                timeSince = `${timeSinceDays}d ago`;
             } else if (timeSinceHours > 0) {
-                timeSince = `${timeSinceHours} hour${timeSinceHours > 1 ? 's' : ''} ago`;
+                timeSince = `${timeSinceHours}h ago`;
             } else if (timeSinceMinutes > 0) {
-                timeSince = `${timeSinceMinutes} minute${timeSinceMinutes > 1 ? 's' : ''} ago`;
+                timeSince = `${timeSinceMinutes}m ago`;
             }
 
             return (
-                <div className={`flex gap-4 transition-all duration-300 ${com.optimistic ? 'opacity-50' : 'opacity-100'}`} key={com._id}>
-                    <img src={com.author?.image || "https://via.placeholder.com/40"} alt="User" className="w-10 h-10 rounded-full bg-gray-100 object-cover" />
-                    <div className="flex-grow">
-                        <div className="flex items-center gap-2 mb-1">
-                            <span className="font-bold text-sm text-[#15151e]">{com.author?.username}</span>
-                            <span className="text-xs text-gray-400">{timeSince}</span>
+                <div
+                    key={com._id}
+                    className={`flex gap-3.5 p-4 bg-gray-50/70 border border-gray-100 rounded-md transition-all duration-200 hover:border-gray-200 ${com.optimistic ? 'opacity-50' : 'opacity-100'
+                        }`}
+                >
+                    {com.author?.image ? (
+                        <img
+                            src={com.author.image}
+                            alt={com.author.username}
+                            className="w-10 h-10 rounded-full bg-gray-200 object-cover shrink-0 border border-gray-200"
+                        />
+                    ) : (
+                        <div className="w-10 h-10 rounded-full bg-[#15151e] text-white flex items-center justify-center text-xs font-black uppercase shrink-0">
+                            {com.author?.username?.[0] || 'U'}
                         </div>
-                        <p className="text-sm text-gray-700">{com.content}</p>
+                    )}
+
+                    <div className="flex-grow min-w-0">
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <div className="flex items-center gap-2">
+                                <span className="font-bold text-sm text-[#15151e]">
+                                    {com.author?.username}
+                                </span>
+                                <span className="text-[11px] font-medium text-gray-400 uppercase tracking-wide">
+                                    • {timeSince}
+                                </span>
+                            </div>
+                            {com.optimistic && (
+                                <span className="text-[10px] text-[#e10600] uppercase font-bold tracking-wider animate-pulse">
+                                    Sending...
+                                </span>
+                            )}
+                        </div>
+                        <p className="text-sm text-gray-700 leading-relaxed break-words">
+                            {com.content}
+                        </p>
                     </div>
-                    {com.optimistic && <span className="text-[10px] text-gray-400 uppercase font-bold animate-pulse">Sending...</span>}
                 </div>
-            )
+            );
         });
     }, [optimisticComments, visibleCount]);
 
     return (
         <div className="mt-2">
-            <h3 className="text-xl font-black uppercase italic tracking-tight mb-6 flex items-center gap-2">
-                Discussion <span className="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full not-italic font-bold">{comments.length}</span>
-            </h3>
+            <div className="flex items-center justify-between mb-6">
+                <h3 className="text-xl font-black uppercase italic tracking-tight flex items-center gap-2.5 text-[#15151e]">
+                    <span className="w-1 h-5 bg-[#e10600] inline-block -skew-x-12"></span>
+                    Discussion
+                    <span className="bg-[#15151e] text-white text-[11px] px-2.5 py-0.5 rounded-sm not-italic font-bold">
+                        {comments.length}
+                    </span>
+                </h3>
+            </div>
 
-            <form action={formAction} ref={formRef} className="flex gap-4 mb-10">
-                <div className="w-10 h-10 rounded-full bg-gray-200 flex-shrink-0"></div>
-                <div className="flex-grow relative">
+            <form action={formAction} ref={formRef} className="flex gap-3.5 mb-8 items-start">
+                {user?.image ? (
+                    <img
+                        src={user.image}
+                        alt={user.username}
+                        className="w-10 h-10 rounded-full object-cover border-2 border-[#e10600]/80 shrink-0 hidden sm:block"
+                    />
+                ) : (
+                    <div className="w-10 h-10 rounded-full bg-[#15151e] text-gray-300 hidden sm:flex items-center justify-center shrink-0">
+                        <UserIcon size={18} />
+                    </div>
+                )}
+
+                <div className="flex-grow bg-white border border-gray-200 rounded-md overflow-hidden focus-within:border-[#15151e] focus-within:ring-1 focus-within:ring-[#15151e]/20 transition-all shadow-xs">
                     <textarea
                         rows="3"
-                        placeholder="Join the debate..."
+                        placeholder={isAuthenticated ? "Join the paddock debate..." : "Log in to join the paddock debate..."}
                         {...register('comment')}
-                        className="w-full bg-gray-50 border border-gray-200 p-3 focus:border-[#e10600] focus:ring-0 outline-none transition-all resize-none text-sm rounded-sm"
+                        className="w-full p-3.5 text-sm text-[#15151e] placeholder-gray-400 bg-transparent outline-none resize-none block"
                     ></textarea>
-                    <button type="submit" className="absolute bottom-3 right-3 bg-[#15151e] text-white px-4 py-1 text-[10px] font-bold uppercase tracking-wider hover:bg-[#e10600] transition-colors rounded-sm">
-                        Post
-                    </button>
+
+                    <div className="flex items-center justify-between px-3.5 py-2.5 bg-gray-50 border-t border-gray-100">
+                        <span className="text-[11px] text-gray-400 font-medium">
+                            {isAuthenticated ? `Commenting as ${user?.username}` : 'Sign in required to post'}
+                        </span>
+
+                        <button
+                            type="submit"
+                            className="bg-[#e10600] hover:bg-red-700 text-white px-5 py-2 text-xs font-black uppercase italic tracking-wider transform -skew-x-12 transition-colors cursor-pointer"
+                        >
+                            <span className="flex items-center gap-1.5 skew-x-12">
+                                <Send size={13} />
+                                Post Comment
+                            </span>
+                        </button>
+                    </div>
                 </div>
             </form>
 
-            <div className="space-y-10">
-                {renderedComments}
-            </div>
+            {optimisticComments?.length > 0 ? (
+                <div className="space-y-3.5">
+                    {renderedComments}
+                </div>
+            ) : (
+                <div className="text-center py-10 px-4 bg-gray-50/70 border border-dashed border-gray-200 rounded-md">
+                    <MessageSquare size={22} className="mx-auto mb-2 text-gray-300" />
+                    <p className="text-sm font-bold text-gray-500">No comments yet</p>
+                    <p className="text-xs text-gray-400 mt-0.5">Be the first to share your take on this story.</p>
+                </div>
+            )}
 
             {optimisticComments?.length > visibleCount && (
-                <div className="mt-8 flex justify-center">
+                <div className="mt-6 flex justify-center">
                     <button
+                        type="button"
                         onClick={() => setVisibleCount(prev => prev + 5)}
-                        className="px-6 py-2 bg-white border border-gray-200 text-gray-500 font-bold uppercase text-[10px] tracking-wider rounded-sm hover:text-[#e10600] hover:border-[#e10600] transition-colors"
+                        className="px-6 py-2.5 bg-white border border-gray-200 text-[#15151e] font-black uppercase italic text-xs tracking-wider transform -skew-x-12 hover:text-[#e10600] hover:border-[#e10600] transition-colors cursor-pointer"
                     >
-                        Load More Comments ({optimisticComments.length - visibleCount} hidden)
+                        <span className="block skew-x-12">
+                            Load More ({optimisticComments.length - visibleCount})
+                        </span>
                     </button>
                 </div>
             )}
