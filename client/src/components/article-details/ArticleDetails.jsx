@@ -4,16 +4,19 @@ import {
     Edit3,
     Trash2,
     TrendingUp,
+    Heart
 } from 'lucide-react';
 import { useContext } from 'react';
 import UserContext from '../../contexts/UserContext.jsx';
 import CommentSection from './CommentSection.jsx';
 import DOMPurify from 'dompurify';
+import { toast } from 'react-toastify';
+import Avatar from '../../common/Avatar.jsx';
 
 export default function ArticleDetails() {
     const { articleId } = useParams();
     const navigate = useNavigate();
-    const { user } = useContext(UserContext);
+    const { user, isAuthenticated } = useContext(UserContext);
 
     const urlParams = new URLSearchParams({
         load: `author=author:users`
@@ -21,6 +24,7 @@ export default function ArticleDetails() {
 
     const {
         data: article,
+        setData: setArticle,
         request,
     } = useRequest(`/articles/${articleId}?${urlParams}`, { likedBy: [], author: {} }, { noAuth: true });
 
@@ -44,6 +48,35 @@ export default function ArticleDetails() {
         navigate('/')
     }
 
+    const likesCount = article.likedBy?.length || 0;
+    const isLiked = Boolean(
+        user?._id &&
+        article.likedBy?.some((id) => (id?._id || id).toString() === user._id.toString())
+    );
+
+    const likeHandler = async () => {
+        if (!isAuthenticated) {
+            return toast.info('Log in to like this article.');
+        }
+
+        const previousLikedBy = article.likedBy || [];
+        const optimisticLikedBy = isLiked
+            ? previousLikedBy.filter((id) => (id?._id || id).toString() !== user._id.toString())
+            : [...previousLikedBy, user._id];
+
+        setArticle((prev) => ({ ...prev, likedBy: optimisticLikedBy }));
+
+        try {
+            const result = await request(`/articles/${articleId}/like`, 'POST');
+            if (result?.data?.likedBy) {
+                setArticle((prev) => ({ ...prev, likedBy: result.data.likedBy }));
+            }
+        } catch {
+            setArticle((prev) => ({ ...prev, likedBy: previousLikedBy }));
+            toast.error('Failed to update like.');
+        }
+    };
+
     return (
         <div className="min-h-screen bg-white text-[#15151e]">
             <main className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-20">
@@ -61,10 +94,10 @@ export default function ArticleDetails() {
 
                     <div className="flex flex-wrap items-center justify-between border-t border-b border-gray-100 py-4 gap-4">
                         <div className="flex items-center gap-3">
-                            <img
-                                src={article.author.image}
-                                alt={article.author.username}
-                                className="w-10 h-10 rounded-full bg-gray-100 object-cover"
+                            <Avatar
+                                src={article.author?.image}
+                                username={article.author?.username}
+                                className="w-10 h-10"
                             />
                             <div className="flex flex-col justify-center">
                                 <span
@@ -76,13 +109,31 @@ export default function ArticleDetails() {
                                 </span>
                             </div>
                         </div>
+
+                        <button
+                            type="button"
+                            onClick={likeHandler}
+                            className={`group flex items-center gap-2 px-4 py-2 border text-xs font-black uppercase italic tracking-wider transform -skew-x-12 transition-all cursor-pointer ${isLiked
+                                ? 'bg-[#e10600] border-[#e10600] text-white'
+                                : 'bg-white border-gray-200 text-[#15151e] hover:border-[#e10600] hover:text-[#e10600]'
+                                }`}
+                        >
+                            <span className="flex items-center gap-2 skew-x-12">
+                                <Heart
+                                    size={15}
+                                    className={isLiked ? 'fill-white text-white' : 'group-hover:text-[#e10600]'}
+                                />
+                                <span>{likesCount}</span>
+                                <span>{likesCount === 1 ? 'Like' : 'Likes'}</span>
+                            </span>
+                        </button>
                     </div>
                 </header>
 
                 <div className="max-w-5xl mx-auto mb-12">
                     <div className="relative aspect-[16/9] w-full overflow-hidden rounded-sm shadow-sm bg-gray-100 group">
                         <img
-                            src={article.image}
+                            src={article.image || null}
                             alt={article.title}
                             className="w-full h-full object-cover"
                         />

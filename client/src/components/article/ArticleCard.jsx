@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router";
+import Avatar from "../../common/Avatar";
 
 
 export default function ArticleCard({
@@ -41,10 +42,11 @@ export default function ArticleCard({
             <div className="flex flex-col flex-grow p-6">
                 <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
-                        <img
+                        <Avatar
                             src={author?.image}
-                            alt={author?.username}
-                            className="w-6 h-6 rounded-full border border-gray-100"
+                            username={author?.username}
+                            className="w-6 h-6"
+                            textClass="text-[10px]"
                         />
                         <span className="text-xs font-semibold text-gray-500 hover:text-[#e10600] transition-colors cursor-pointer">
                             {author?.username}

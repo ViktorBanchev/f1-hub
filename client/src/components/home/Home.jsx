@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import ArticleCard from '../article/ArticleCard.jsx';
 import useRequest from '../../hooks/useRequest.js';
 import { ChevronRight, Flag } from 'lucide-react'
+import Avatar from '../../common/Avatar.jsx';
 import StandingsWidget from '../standings-widget/StandingsWidget.jsx';
 
 export default function Home() {
@@ -11,7 +12,9 @@ export default function Home() {
         load: `author=author:users`
     })
 
+    const { data: featured } = useRequest('/articles/featured', null);
     const { data: articles, isLoading } = useRequest(`/articles?${urlParams}`, []);
+
 
     return (
         <div className="min-h-screen bg-[#f8f9fa]">
@@ -20,7 +23,7 @@ export default function Home() {
                 <div className="absolute bottom-0 right-0 w-96 h-96 bg-[#e10600] opacity-5 blur-[120px] rounded-full pointer-events-none"></div>
 
                 <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    {articles[0] && (
+                    {featured && (
                         <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
 
                             <div className="order-2 lg:order-1 space-y-6">
@@ -30,29 +33,33 @@ export default function Home() {
                                     </span>
                                     <span className="text-gray-400 text-xs font-bold uppercase tracking-wider flex items-center gap-2">
                                         <Flag size={14} className="text-[#e10600]" />
-                                        {articles[0].category}
+                                        {featured.category}
                                     </span>
                                 </div>
 
                                 <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-[0.95] tracking-tighter">
-                                    {articles[0].title}
+                                    {featured.title}
                                 </h2>
 
                                 <p className="text-lg text-gray-400 leading-relaxed max-w-xl border-l-4 border-[#e10600] pl-6">
-                                    {articles[0].excerpt}
+                                    {featured.excerpt}
                                 </p>
 
                                 <div className="flex flex-wrap items-center gap-6 pt-2">
                                     <div className="flex items-center gap-3">
-                                        <img src={articles[0].author.image} alt="Author" className="w-10 h-10 rounded-full border-2 border-[#e10600]" />
+                                        <Avatar
+                                            src={featured.author?.image}
+                                            username={featured.author?.username}
+                                            className="w-10 h-10 border-2 border-[#e10600]"
+                                        />
                                         <div className="flex flex-col">
-                                            <span className="text-white text-sm font-bold uppercase">{articles[0].author.username}</span>
-                                            <span className="text-gray-500 text-xs">{articles[0].date || '20.11.2025'}</span>
+                                            <span className="text-white text-sm font-bold uppercase">{featured.author.username}</span>
+                                            <span className="text-gray-500 text-xs">{featured.date || '20.11.2025'}</span>
                                         </div>
                                     </div>
 
                                     <Link
-                                        to={`/articles/${articles[0]._id}`}
+                                        to={`/articles/${featured._id}`}
                                         className="group flex items-center gap-2 bg-white text-[#15151e] px-8 py-4 font-black uppercase tracking-wider hover:bg-[#e10600] hover:text-white transition-all duration-300 transform -skew-x-12"
                                     >
                                         <span className="skew-x-12">Read Full Story</span>
@@ -67,7 +74,7 @@ export default function Home() {
                                 <div className="relative rounded-lg overflow-hidden shadow-2xl aspect-[16/10] lg:aspect-auto lg:h-[500px]">
                                     <div className="absolute inset-0 bg-gradient-to-t from-[#15151e] via-transparent to-transparent opacity-60 lg:hidden"></div>
                                     <img
-                                        src={articles[0].image}
+                                        src={featured.image || null}
                                         alt="Featured"
                                         className="w-full h-full object-cover"
                                     />
@@ -109,6 +116,19 @@ export default function Home() {
                         <StandingsWidget />
                     </div>
                 </div>
+                {
+                    isLoading ? (
+                        <div className="text-center py-20 text-gray-500 font-semibold uppercase tracking-widest animate-pulse">
+                            Loading Telemetry...
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 gap-y-12">
+                            {articles
+                                .filter(article => article._id !== featured?._id)
+                                .map(article => <ArticleCard key={article._id} {...article} />)}
+                        </div>
+                    )
+                }
             </main>
 
         </div>
