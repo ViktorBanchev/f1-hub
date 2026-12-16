@@ -2,11 +2,12 @@ import { Link } from 'react-router';
 import ArticleCard from '../article/ArticleCard.jsx';
 import useRequest from '../../hooks/useRequest.js';
 import { ChevronRight, Flag } from 'lucide-react'
+import StandingsWidget from '../standings-widget/StandingsWidget.jsx';
 
 export default function Home() {
     const urlParams = new URLSearchParams({
         sortBy: 'createdAt desc',
-        pageSize: 3,
+        pageSize: 4,
         load: `author=author:users`
     })
 
@@ -78,26 +79,38 @@ export default function Home() {
             </section>
 
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-                <div className="flex items-end justify-between mb-10">
-                    <h2 className="text-3xl font-black text-[#15151e] uppercase tracking-tighter italic">
-                        Latest <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#e10600] to-red-800">Headlines</span>
-                    </h2>
-                    <div className="h-1 flex-grow mx-6 bg-gray-200 hidden sm:block relative overflow-hidden">
-                        <div className="absolute inset-0 w-1/3 bg-[#e10600] skew-x-[-45deg]"></div>
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                    {/* Лява колона: Новини */}
+                    <div className="lg:col-span-8">
+                        <div className="flex items-end justify-between mb-10">
+                            <h2 className="text-3xl font-black text-[#15151e] uppercase tracking-tighter italic">
+                                Latest <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#e10600] to-red-800">Headlines</span>
+                            </h2>
+                            <div className="h-1 flex-grow mx-6 bg-gray-200 hidden sm:block relative overflow-hidden">
+                                <div className="absolute inset-0 w-1/3 bg-[#e10600] skew-x-[-45deg]"></div>
+                            </div>
+                        </div>
+
+                        {isLoading ? (
+                            <div className="text-center py-20 text-gray-500 font-semibold uppercase tracking-widest animate-pulse">
+                                Loading Telemetry...
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 gap-y-10">
+                                {articles.map(article => (
+                                    <ArticleCard key={article._id} {...article} />
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Дясна колона: Класиране */}
+                    <div className="lg:col-span-4 lg:sticky lg:top-24">
+                        <StandingsWidget />
                     </div>
                 </div>
-                {
-                    isLoading ? (
-                        <div className="text-center py-20 text-gray-500 font-semibold uppercase tracking-widest animate-pulse">
-                            Loading Telemetry...
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 gap-y-12">
-                            {articles.map(article => <ArticleCard key={article._id} {...article} />)}
-                        </div>
-                    )
-                }
             </main>
+
         </div>
     );
 }

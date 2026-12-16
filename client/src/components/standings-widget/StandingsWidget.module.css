@@ -1,0 +1,149 @@
+.widget {
+    background-color: #15151e;
+    color: #ffffff;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    width: 100%;
+}
+
+.header {
+    padding: 1rem 1rem 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.title {
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    border-left: 3px solid #e10600;
+    padding-left: 0.6rem;
+}
+
+.tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 0.25rem;
+    border-radius: 4px;
+}
+
+.tab {
+    background: transparent;
+    border: none;
+    color: #9ca3af;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 0.45rem;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tab:hover {
+    color: #ffffff;
+}
+
+.active {
+    background-color: #e10600;
+    color: #ffffff;
+}
+
+.list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.row:last-child {
+    border-bottom: none;
+}
+
+.pos {
+    width: 1.4rem;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: #9ca3af;
+    text-align: center;
+}
+
+.colorBar {
+    width: 4px;
+    height: 24px;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.nameBlock {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sub {
+    font-size: 0.72rem;
+    color: #9ca3af;
+}
+
+.points {
+    font-variant-numeric: tabular-nums;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: #ffffff;
+}
+
+.points small {
+    font-style: normal;
+    font-weight: 700;
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+    color: #9ca3af;
+}
+
+.toggleBtn {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.04);
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    color: #e10600;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 0.7rem;
+    cursor: pointer;
+}
+
+.toggleBtn:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.stateText {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: #9ca3af;
+    font-size: 0.85rem;
+}

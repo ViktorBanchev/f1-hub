@@ -1,0 +1,108 @@
+.bar {
+    margin-top: 72px; /* запази твоята стойност, която оправи хедъра */
+    background-color: #15151e;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    padding: 0.65rem 1.5rem;
+}
+
+.container {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.info {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.badge {
+    background-color: #e10600;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 0.25rem 0.65rem;
+    transform: skewX(-12deg);
+    display: inline-block;
+}
+
+.badge span {
+    display: inline-block;
+    transform: skewX(12deg);
+}
+
+.raceMeta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.raceName {
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+}
+
+.separator {
+    color: #e10600;
+}
+
+.localTime {
+    color: #9ca3af;
+    font-size: 0.82rem;
+}
+
+.timer {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.unit {
+    display: flex;
+    align-items: baseline;
+    gap: 0.2rem;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+}
+
+.value {
+    font-size: 1.05rem;
+    font-weight: 900;
+    font-style: italic;
+    color: #ffffff;
+}
+
+.label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #9ca3af;
+}
+
+.colon {
+    color: #e10600;
+    font-weight: 700;
+}
+
+@media (max-width: 640px) {
+    .container {
+        justify-content: center;
+    }
+
+    .localTime,
+    .separator {
+        display: none;
+    }
+}
