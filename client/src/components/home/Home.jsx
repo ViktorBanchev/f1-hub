@@ -8,7 +8,7 @@ import StandingsWidget from '../standings-widget/StandingsWidget.jsx';
 export default function Home() {
     const urlParams = new URLSearchParams({
         sortBy: 'createdAt desc',
-        pageSize: 4,
+        pageSize: 5,
         load: `author=author:users`
     })
 
@@ -107,6 +107,7 @@ export default function Home() {
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 gap-y-12">
                                     {articles
                                         .filter(article => article._id !== featured?._id)
+                                        .slice(0, 4)
                                         .map(article => <ArticleCard key={article._id} {...article} />)}
                                 </div>
                             )
