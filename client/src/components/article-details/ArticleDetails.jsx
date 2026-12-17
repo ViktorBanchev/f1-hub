@@ -12,6 +12,8 @@ import CommentSection from './CommentSection.jsx';
 import DOMPurify from 'dompurify';
 import { toast } from 'react-toastify';
 import Avatar from '../../common/Avatar.jsx';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { getArticleById, getLatestArticles } from '../../api/articlesApi.js';
 
 export default function ArticleDetails() {
     const { articleId } = useParams();
@@ -22,11 +24,28 @@ export default function ArticleDetails() {
         load: `author=author:users`
     })
 
-    const {
-        data: article,
-        setData: setArticle,
-        request,
-    } = useRequest(`/articles/${articleId}?${urlParams}`, { likedBy: [], author: {} }, { noAuth: true });
+    const queryClient = useQueryClient();
+
+    const { data: article, isLoading } = useQuery({
+        queryKey: ['article', articleId],
+        queryFn: () => getArticleById(articleId),
+        enabled: Boolean(articleId),
+    });
+
+
+    
+    const { data: newstFiveArticles = [] } = useQuery({
+        queryKey: ['articles', 'latest', 5],
+        queryFn: () => getLatestArticles(5),
+    });
+    
+    if (isLoading || !article || !article.title) {
+        return (
+            <div className="min-h-screen bg-[#f8f9fa] pt-32 text-center font-bold text-gray-500 uppercase tracking-widest">
+                Loading Paddock Data...
+            </div>
+        );
+    }
 
     const formattedDate = new Date(article.createdAt).toLocaleDateString('en-GB', {
         day: '2-digit',
@@ -36,13 +55,7 @@ export default function ArticleDetails() {
         minute: '2-digit',
     });
     article.date = formattedDate;
-
-    const { data: newstFiveArticles } = useRequest('/articles?sortBy=createdAt%20desc&pageSize=5', [], { noAuth: true });
-
-    if (!article || !article.title) return <div
-        className="min-h-screen bg-[#f8f9fa] pt-32 text-center font-bold text-gray-500 uppercase tracking-widest">Loading
-        Paddock Data...</div>;
-
+    
     const deleteHandler = async () => {
         await request(`/articles/${articleId}`, 'DELETE', null);
         navigate('/')
@@ -59,20 +72,30 @@ export default function ArticleDetails() {
             return toast.info('Log in to like this article.');
         }
 
+        const previousArticle = queryClient.getQueryData(['article', articleId]);
         const previousLikedBy = article.likedBy || [];
         const optimisticLikedBy = isLiked
             ? previousLikedBy.filter((id) => (id?._id || id).toString() !== user._id.toString())
             : [...previousLikedBy, user._id];
 
-        setArticle((prev) => ({ ...prev, likedBy: optimisticLikedBy }));
+        // Оптимистичен ъпдейт директно в кеша
+        queryClient.setQueryData(['article', articleId], (old) => ({
+            ...old,
+            likedBy: optimisticLikedBy,
+        }));
 
         try {
             const result = await request(`/articles/${articleId}/like`, 'POST');
             if (result?.data?.likedBy) {
-                setArticle((prev) => ({ ...prev, likedBy: result.data.likedBy }));
+                queryClient.setQueryData(['article', articleId], (old) => ({
+                    ...old,
+                    likedBy: result.data.likedBy,
+                }));
             }
+            // Казваме на Home да преизчисли Featured при следващо отваряне
+            queryClient.invalidateQueries({ queryKey: ['articles', 'featured'] });
         } catch {
-            setArticle((prev) => ({ ...prev, likedBy: previousLikedBy }));
+            queryClient.setQueryData(['article', articleId], previousArticle);
             toast.error('Failed to update like.');
         }
     };

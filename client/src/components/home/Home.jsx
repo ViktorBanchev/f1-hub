@@ -4,6 +4,8 @@ import useRequest from '../../hooks/useRequest.js';
 import { ChevronRight, Flag } from 'lucide-react'
 import Avatar from '../../common/Avatar.jsx';
 import StandingsWidget from '../standings-widget/StandingsWidget.jsx';
+import { useQuery } from '@tanstack/react-query';
+import { getFeaturedArticle, getLatestArticles } from '../../api/articlesApi.js';
 
 export default function Home() {
     const urlParams = new URLSearchParams({
@@ -12,9 +14,17 @@ export default function Home() {
         load: `author=author:users`
     })
 
-    const { data: featured } = useRequest('/articles/featured', null);
-    const { data: articles, isLoading } = useRequest(`/articles?${urlParams}`, []);
+    const { data: featured, isLoading: isFeaturedLoading } = useQuery({
+        queryKey: ['articles', 'featured'],
+        queryFn: getFeaturedArticle,
+    });
 
+    const { data: articles = [], isLoading: isArticlesLoading } = useQuery({
+        queryKey: ['articles', 'latest', 5],
+        queryFn: () => getLatestArticles(5),
+    });
+
+    const isLoading = isFeaturedLoading || isArticlesLoading;
 
     return (
         <div className="min-h-screen bg-[#f8f9fa]">
