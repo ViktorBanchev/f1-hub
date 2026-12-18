@@ -19,4 +19,4 @@ jobs:
             -G \
             --data-urlencode "secret=${CRON_SECRET}" \
             -w "\nHTTP %{http_code}\n" \
-            "https://<твоят-сървър>.onrender.com/cron/grab-news"
+            "https://racing-line.onrender.com/api/cron/grab-news?secret=Cr0nS3cr37k3y"
