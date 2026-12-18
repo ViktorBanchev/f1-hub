@@ -1,0 +1,22 @@
+name: Trigger F1 News Grabber
+
+on:
+  schedule:
+    - cron: '0 */2 * * *' # на всеки 2 часа (UTC)
+  workflow_dispatch: # за ръчен тест
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Wake Render and trigger grabber
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --fail --silent --show-error \
+            --retry 4 --retry-delay 20 --max-time 90 \
+            -G \
+            --data-urlencode "secret=${CRON_SECRET}" \
+            -w "\nHTTP %{http_code}\n" \
+            "https://<твоят-сървър>.onrender.com/cron/grab-news"
